@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_simple_modif_menu_lateral" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.menu.lateral</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='preferences_page']/group" position="after">
+                <group string="Menú lateral" name="menu_lateral">
+                    <group>
+                        <field name="menu_lateral_activo" readonly="0"/>
+                        <field name="menu_lateral_ordenar" readonly="0" invisible="not menu_lateral_activo"/>
+                    </group>
+                    <group invisible="not menu_lateral_activo or not menu_lateral_ordenar">
+                        <button name="action_menu_lateral_reiniciar" type="object" colspan="2"
+                                string="Reiniciar orden del menú" class="btn-secondary"
+                                confirm="Se borrará tu historial de clics y el menú volverá a su orden original. ¿Continuar?"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='this.ui.isSmall']" position="before">
+            <MenuLateral t-if="this.menuLateral.activo and !this.isScopedApp"
+                getHref="(menu) => this.getMenuItemHref(menu)"
+                isDisponible="(menu) => this._isAvailable(menu)"
+                onSeleccionar="(menu) => this.onNavBarDropdownItemSelection(menu)"/>
+        </xpath>
+        <xpath expr="//t[@t-if='this.ui.isSmall']" position="attributes">
+            <attribute name="t-if"/>
+            <attribute name="t-elif">this.ui.isSmall</attribute>
+        </xpath>
+    </t>
+
+</templates>

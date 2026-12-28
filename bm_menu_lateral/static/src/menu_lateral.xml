@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="bm_menu_lateral.MenuLateral">
+        <!-- Se conserva la clase estándar: la usan los estilos y los tours de Odoo -->
+        <div class="o_navbar_apps_menu">
+            <button class="dropdown-toggle" type="button" data-hotkey="h" title="Menú de inicio" aria-label="Menú de inicio"
+                    aria-haspopup="true" t-att-aria-expanded="this.state.abierto ? 'true' : 'false'"
+                    data-available-offline="" t-on-click="() => this.alternar()">
+                <i class="oi" data-icon="apps"/>
+            </button>
+            <t t-custom-portal="'body'">
+                <MenuLateralPanel t-if="this.state.abierto"
+                    getHref="this.props.getHref"
+                    isDisponible="this.props.isDisponible"
+                    onSeleccionar="this.props.onSeleccionar"
+                    onCerrar="() => this.cerrar()"/>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="bm_menu_lateral.Panel">
+        <div class="o_menu_lateral d-print-none" t-ref="this.root">
+            <div class="o_menu_lateral_fondo" t-on-click="() => this.props.onCerrar()"/>
+            <nav class="o_menu_lateral_panel" aria-label="Menú de inicio">
+                <div class="o_menu_lateral_cabecera">
+                    <span>Menú</span>
+                    <button type="button" class="o_menu_lateral_cerrar" title="Cerrar menú" aria-label="Cerrar menú"
+                            data-available-offline="" t-on-click="() => this.props.onCerrar()">
+                        <i class="oi" data-icon="close"/>
+                    </button>
+                </div>
+                <ul class="o_menu_lateral_lista">
+                    <li t-foreach="this.apps" t-as="app" t-key="app.menu.id">
+                        <t t-call="bm_menu_lateral.Elemento" nodo="app" nivel="0"/>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </t>
+
+    <!-- Elemento recursivo: nodo = { menu, hijos }, nivel = profundidad -->
+    <t t-name="bm_menu_lateral.Elemento">
+        <div class="o_menu_lateral_fila"
+             t-att-class="{
+                o_menu_lateral_app: nivel === 0,
+                o_menu_lateral_actual: nivel === 0 and this.appActual and this.appActual.id === nodo.menu.id,
+             }"
+             t-attf-style="--nivel: {{nivel}}">
+            <a t-if="nodo.menu.actionID"
+               class="o_menu_lateral_enlace"
+               t-att-class="{ o_app: nivel === 0, o_disabled_offline: !this.props.isDisponible(nodo.menu) }"
+               t-att-href="this.props.getHref(nodo.menu)"
+               t-att-data-menu-xmlid="nodo.menu.xmlid"
+               t-att-data-section="nodo.menu.id"
+               t-on-click.prevent="() => this.onClicMenu(nodo.menu)">
+                <t t-call="bm_menu_lateral.Etiqueta" menu="nodo.menu" nivel="nivel"/>
+            </a>
+            <button t-else="" type="button"
+                    class="o_menu_lateral_enlace"
+                    t-att-class="{ o_app: nivel === 0 }"
+                    t-att-data-menu-xmlid="nodo.menu.xmlid"
+                    t-att-data-section="nodo.menu.id"
+                    t-att-aria-expanded="this.expandidos[nodo.menu.id] ? 'true' : 'false'"
+                    data-available-offline=""
+                    t-on-click="() => this.onClicMenu(nodo.menu)">
+                <t t-call="bm_menu_lateral.Etiqueta" menu="nodo.menu" nivel="nivel"/>
+            </button>
+            <button t-if="nodo.hijos.length" type="button"
+                    class="o_menu_lateral_flecha"
+                    t-att-class="{ o_abierto: this.expandidos[nodo.menu.id] }"
+                    t-att-aria-expanded="this.expandidos[nodo.menu.id] ? 'true' : 'false'"
+                    t-attf-aria-label="Submenús de {{nodo.menu.name}}"
+                    data-available-offline=""
+                    t-on-click="() => this.alternar(nodo.menu)">
+                <i class="oi" data-icon="chevron_forward"/>
+            </button>
+        </div>
+        <ul t-if="nodo.hijos.length and this.expandidos[nodo.menu.id]" class="o_menu_lateral_lista">
+            <li t-foreach="nodo.hijos" t-as="hijo" t-key="hijo.menu.id">
+                <t t-call="bm_menu_lateral.Elemento" nodo="hijo" nivel="nivel + 1"/>
+            </li>
+        </ul>
+    </t>
+
+    <t t-name="bm_menu_lateral.Etiqueta">
+        <t t-if="nivel === 0">
+            <img t-if="menu.webIconData" class="o_menu_lateral_icono" t-att-src="menu.webIconData" alt=""/>
+            <i t-elif="menu.webIcon" class="oi o_menu_lateral_icono"
+               t-att-data-icon="this.getIcono(menu).icono" t-att-style="this.getIcono(menu).estilo"/>
+        </t>
+        <span class="text-truncate" t-out="menu.name"/>
+    </t>
+
+</templates>
