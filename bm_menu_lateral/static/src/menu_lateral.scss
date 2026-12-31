@@ -59,6 +59,68 @@
     width: $o-navbar-height;
 }
 
+.o_menu_lateral_buscador {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: map-get($spacers, 2);
+    margin: map-get($spacers, 2) map-get($spacers, 2) 0;
+    padding-left: map-get($spacers, 2);
+    border: $border-width solid $border-color;
+    border-radius: $border-radius;
+
+    &:focus-within {
+        border-color: $o-action;
+    }
+
+    input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 36px;
+        border: 0;
+        outline: 0 !important;
+        background: none;
+        color: inherit;
+
+        // iOS amplía la página al enfocar campos con letra menor de 16px.
+        @include media-breakpoint-down(md) {
+            font-size: 16px;
+        }
+    }
+}
+
+.o_menu_lateral_resultado {
+    display: flex;
+    align-items: center;
+    gap: map-get($spacers, 2);
+    padding: map-get($spacers, 1) map-get($spacers, 2);
+    border-radius: $border-radius;
+
+    &, &:hover {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    &:hover {
+        background: rgba($o-main-text-color, .06);
+    }
+
+    &.o_seleccionado {
+        background: rgba($o-action, .12);
+    }
+}
+
+.o_menu_lateral_textos {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.o_menu_lateral_vacio {
+    padding: map-get($spacers, 3);
+    overflow-wrap: anywhere;
+}
+
 .o_menu_lateral_lista {
     margin: 0;
     padding: 0;

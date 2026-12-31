@@ -30,7 +30,44 @@
                         <i class="oi" data-icon="close"/>
                     </button>
                 </div>
-                <ul class="o_menu_lateral_lista">
+                <div class="o_menu_lateral_buscador">
+                    <i class="oi" data-icon="search" aria-hidden="true"/>
+                    <input type="text" t-ref="this.campoBusqueda" placeholder="Buscar en el menú…" aria-label="Buscar en el menú"
+                           autocomplete="off" spellcheck="false" role="combobox" aria-controls="o_menu_lateral_resultados"
+                           t-att-aria-expanded="this.resultados().length ? 'true' : 'false'"
+                           t-att-aria-activedescendant="this.resultados().length ? this.getIdResultado(this.seleccion()) : undefined"
+                           data-available-offline=""
+                           t-att-value="this.busqueda()"
+                           t-on-input="(ev) => this.onEscribir(ev)"
+                           t-on-keydown="(ev) => this.onTeclaBusqueda(ev)"/>
+                    <button t-if="this.busqueda()" type="button" title="Borrar búsqueda" aria-label="Borrar búsqueda"
+                            data-available-offline="" t-on-click="() => this.limpiarBusqueda()">
+                        <i class="oi" data-icon="close"/>
+                    </button>
+                </div>
+                <t t-if="this.busqueda().trim()">
+                    <ul t-if="this.resultados().length" id="o_menu_lateral_resultados" class="o_menu_lateral_lista" role="listbox">
+                        <li t-foreach="this.resultados()" t-as="item" t-key="item.menu.id" role="presentation">
+                            <a class="o_menu_lateral_resultado" role="option"
+                               t-att-id="this.getIdResultado(item_index)"
+                               t-att-aria-selected="item_index === this.seleccion() ? 'true' : 'false'"
+                               t-att-class="{ o_seleccionado: item_index === this.seleccion(), o_disabled_offline: !this.props.isDisponible(item.menu) }"
+                               t-att-href="this.props.getHref(item.menu)"
+                               t-att-data-menu-xmlid="item.menu.xmlid"
+                               t-on-click.prevent="() => this.onClicMenu(item.menu)">
+                                <t t-call="bm_menu_lateral.Icono" menu="item.app"/>
+                                <span class="o_menu_lateral_textos">
+                                    <span class="text-truncate" t-out="item.menu.name"/>
+                                    <small t-if="item.ruta" class="text-truncate text-muted" t-out="item.ruta"/>
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                    <p t-else="" class="o_menu_lateral_vacio text-muted" role="status">
+                        No hay menús que coincidan con «<t t-out="this.busqueda().trim()"/>».
+                    </p>
+                </t>
+                <ul t-else="" class="o_menu_lateral_lista">
                     <li t-foreach="this.apps" t-as="app" t-key="app.menu.id">
                         <t t-call="bm_menu_lateral.Elemento" nodo="app" nivel="0"/>
                     </li>
@@ -47,7 +84,7 @@
                 o_menu_lateral_actual: nivel === 0 and this.appActual and this.appActual.id === nodo.menu.id,
              }"
              t-attf-style="--nivel: {{nivel}}">
-            <a t-if="nodo.menu.actionID"
+            <a t-if="this.esEnlace(nodo.menu)"
                class="o_menu_lateral_enlace"
                t-att-class="{ o_app: nivel === 0, o_disabled_offline: !this.props.isDisponible(nodo.menu) }"
                t-att-href="this.props.getHref(nodo.menu)"
@@ -84,12 +121,14 @@
     </t>
 
     <t t-name="bm_menu_lateral.Etiqueta">
-        <t t-if="nivel === 0">
-            <img t-if="menu.webIconData" class="o_menu_lateral_icono" t-att-src="menu.webIconData" alt=""/>
-            <i t-elif="menu.webIcon" class="oi o_menu_lateral_icono"
-               t-att-data-icon="this.getIcono(menu).icono" t-att-style="this.getIcono(menu).estilo"/>
-        </t>
+        <t t-if="nivel === 0" t-call="bm_menu_lateral.Icono" menu="menu"/>
         <span class="text-truncate" t-out="menu.name"/>
+    </t>
+
+    <t t-name="bm_menu_lateral.Icono">
+        <img t-if="menu.webIconData" class="o_menu_lateral_icono" t-att-src="menu.webIconData" alt=""/>
+        <i t-elif="menu.webIcon" class="oi o_menu_lateral_icono"
+           t-att-data-icon="this.getIcono(menu).icono" t-att-style="this.getIcono(menu).estilo"/>
     </t>
 
 </templates>

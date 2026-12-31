@@ -46,6 +46,10 @@ export const menuLateralService = {
             ordenar(menus) {
                 return ordenarArbol(menus, new Map());
             },
+            /** Clics propios de un menú, o 0 si el usuario no ordena por frecuencia. */
+            getClics(menu) {
+                return config.ordenar ? clics[menu.id] || 0 : 0;
+            },
             /** Suma un clic sin bloquear la navegación. */
             registrar(menu) {
                 if (!config.activo || !menu?.id || !menu.actionID) {
